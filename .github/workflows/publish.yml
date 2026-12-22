@@ -27,16 +27,14 @@ jobs:
       base_digest: ${{ steps.compare.outputs.base_digest }}
       should_build: ${{ steps.compare.outputs.should_build }}
     steps:
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
       - name: Compare upstream image
         id: compare
         shell: bash
         run: |
           set -euo pipefail
 
-          upstream_digest="$(docker buildx imagetools inspect "$UPSTREAM_IMAGE" | awk '/^Digest:/ {print $2; exit}')"
+          docker pull "$UPSTREAM_IMAGE" >/dev/null
+          upstream_digest="$(docker image inspect "$UPSTREAM_IMAGE" --format '{{ index .RepoDigests 0 }}' | sed 's/.*@//')"
           if [[ -z "$upstream_digest" ]]; then
             echo "Could not determine the upstream digest." >&2
             exit 1

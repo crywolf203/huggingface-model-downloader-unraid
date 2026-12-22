@@ -1,0 +1,17 @@
+services:
+  huggingface-model-downloader:
+    image: ghcr.io/crywolf203/huggingface-model-downloader-unraid:latest
+    container_name: huggingface-model-downloader
+    restart: unless-stopped
+    ports:
+      - "18080:8080"
+    environment:
+      HF_TOKEN: "${HF_TOKEN:-}"
+      HF_HUB_DOWNLOAD_TIMEOUT: "30"
+      FIX_PERMISSIONS: "false"
+    volumes:
+      - /mnt/ai_models/huggingface:/home/hfdownloader/.cache/huggingface
+      - /mnt/ai_models/exports:/exports
+    command:
+      - serve
+      - --export-dir=/exports

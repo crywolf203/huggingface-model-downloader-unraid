@@ -97,3 +97,23 @@ jobs:
             UPSTREAM_DIGEST=${{ needs.check.outputs.base_digest }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Smoke-test Unraid permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test_root="$(mktemp -d)"
+          mkdir -p "$test_root/cache" "$test_root/exports"
+          sudo chown root:root "$test_root/cache" "$test_root/exports"
+          sudo chmod 0755 "$test_root/cache" "$test_root/exports"
+
+          docker pull "$WRAPPER_IMAGE:latest"
+          docker run --rm \
+            -v "$test_root/cache:/home/hfdownloader/.cache/huggingface" \
+            -v "$test_root/exports:/exports" \
+            "$WRAPPER_IMAGE:latest" version
+
+          test "$(stat -c '%u:%g' "$test_root/cache")" = "1000:1000"
+          test "$(stat -c '%u:%g' "$test_root/exports")" = "1000:1000"
+          echo "Fresh root-owned bind mounts were prepared successfully."

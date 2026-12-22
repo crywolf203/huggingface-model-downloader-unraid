@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 ARG UPSTREAM_IMAGE=ghcr.io/bodaay/huggingfacemodeldownloader:latest
 FROM ${UPSTREAM_IMAGE}
 
